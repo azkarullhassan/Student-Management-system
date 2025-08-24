@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Dept Student Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #bfbbde;
+            --primary-dark: #5649c9;
+            --secondary: #340415;
+            --accent: #00cec9;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --error: #d63031;
+            --info: #0984e3;
+            
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #161b22;
+            --bg-input: #21262d;
+            
+            --text-primary: #f0f6fc;
+            --text-secondary: #c9d1d9;
+            --text-muted: #8b949e;
+            
+            --border-color: #30363d;
+            --hover-color: #58a6ff;
+            
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-accent: linear-gradient(135deg, var(--accent), var(--primary));
+            
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.4);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            
+            --glow: 0 0 10px rgba(108, 92, 231, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(108, 92, 231, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108, 92, 231, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header styles */
+        header {
+            background: rgba(22, 27, 34, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 206, 201, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .logo-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: var(--transition);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0.1;
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        nav a:hover, nav a.active {
+            color: white;
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        nav a:hover::before, nav a.active::before {
+            left: 0;
+        }
+
+        nav a.active {
+            box-shadow: 0 0 15px rgba(108, 92, 231, 0.3);
+        }
+
+        nav i {
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Dashboard styles */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent);
+        }
+
+        .card i {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card h3 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stats-change {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .stats-change.positive {
+            color: var(--success);
+        }
+
+        .stats-change.negative {
+            color: var(--error);
+        }
+
+        /* Content sections */
+        .content-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .content-section:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(210, 222, 213, 0.2), transparent);
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(190, 211, 206, 0.4);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Table styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background-color: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+        }
+
+        table tr {
+            transition: var(--transition);
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tr:hover {
+            background-color: rgba(108, 92, 231, 0.05);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 12px;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .edit-btn {
+            color: var(--info);
+        }
+
+        .delete-btn {
+            color: var(--error);
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Footer styles */
+        footer {
+            background: var(--bg-secondary);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 18px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.3rem;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart {
+            height: 300px;
+            width: 100%;
+            position: relative;
+        }
+
+        .bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: var(--gradient);
+            border-radius: 5px 5px 0 0;
+            transition: var(--transition);
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Settings */
+        .settings-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-input);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(108, 92, 231, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(108, 92, 231, 0.8); }
+           100% { box-shadow: 0 0 5px rgba(108, 92, 231, 0.5); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .glow {
+            animation: glow 2s infinite;
+        }
+
+        /* Light Mode (default) */
+body.light-mode {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --bg-card: #ffffff;
+    --bg-input: #f0f0f0;
+
+    --text-primary: #1a1a1a;
+    --text-secondary: #333333;
+    --text-muted: #555555;
+
+    --border-color: #dddddd;
+    --hover-color: #5649c9;
+}
+
+/* Dark Mode */
+body.dark-mode {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #161b22;
+    --bg-input: #21262d;
+
+    --text-primary: #f0f6fc;
+    --text-secondary: #c9d1d9;
+    --text-muted: #8b949e;
+
+    --border-color: #30363d;
+    --hover-color: #58a6ff;
+}
+
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--bg-card);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-left-color: var(--error);
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge.positive {
+            background-color: rgba(0, 184, 148, 0.2);
+            color: var(--success);
+        }
+
+        .badge.warning {
+            background-color: rgba(253, 203, 110, 0.2);
+            color: var(--warning);
+        }
+
+        .badge.error {
+            background-color: rgba(214, 48, 49, 0.2);
+            color: var(--error);
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo-text {
+                align-items: center;
+            }
+        }
+
+        /* Cyber elements */
+        .cyber-line {
+            height: 2px;
+            background: var(--gradient);
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 50px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: cyberLine 2s infinite linear;
+        }
+
+        @keyframes cyberLine {
+            0% { left: -50px; }
+            100% { left: 100%; }
+        }
+
+        /* Login panel for demo */
+        .login-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .login-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .login-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-main">IT DEPT SMS</span>
+                        <span class="logo-sub">Student Management System</span>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                        <li><a href="#" class="nav-link" data-section="students"><i class="fas fa-users"></i> Students</a></li>
+                        <li><a href="#" class="nav-link" data-section="courses"><i class="fas fa-book"></i> Courses</a></li>
+                        <li><a href="#" class="nav-link" data-section="analytics"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                        <li><a href="#" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                        <li><a href="#" class="btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <h1 class="section-header"><i class="fas fa-th-large"></i> Dashboard Overview</h1>
+                
+                <div class="dashboard">
+                    <div class="card fade-in" style="animation-delay: 0.1s;">
+                        <i class="fas fa-users"></i>
+                        <h3 id="total-students">142</h3>
+                        <p>Total Students</p>
+                        <div class="stats-change positive">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </div>
+                    </div>
+                    <div class="card fade-in" style="animation-delay: 0.2s;">
+                        <i class="fas fa-book"></i>
+                        <h3 id="total-courses">5</h3>
+                        <p>Active Courses</p>
+                        <div class="stats-change positive">
+                            <i class="fas fa-arrow-up"></i> 1 new course
+                        </div>
+                    </div>
+                    <div class="card fade-in" style="animation-delay: 0.3s;">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="pass-rate">87%</h3>
+                        <p>Success Rate</p>
+                        <div class="stats-change positive">
+                            <i class="fas fa-arrow-up"></i> 5% improvement
+                        </div>
+                    </div>
+                    <div class="card fade-in" style="animation-delay: 0.4s;">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3 id="new-admissions">24</h3>
+                        <p>New Registrations</p>
+                        <div class="stats-change positive">
+                            <i class="fas fa-arrow-up"></i> 8% increase
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cyber-line"></div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-tachometer-alt"></i> Quick Actions</h2>
+                    </div>
+                    <div class="form-row">
+                        <button class="btn" onclick="showSection('students')">
+                            <i class="fas fa-user-plus"></i> Add New Student
+                        </button>
+                        <button class="btn" onclick="showSection('courses')">
+                            <i class="fas fa-plus-circle"></i> Manage Courses
+                        </button>
+                        <button class="btn glow" onclick="showSection('analytics')">
+                            <i class="fas fa-chart-pie"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+                        <button class="btn-outline btn">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Activity</th>
+                                    <th>User</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>10/25/2023 09:30</td>
+                                    <td>Added new student: Arfana Shameem</td>
+                                    <td>Admin</td>
+                                    <td><span class="badge positive">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>10/24/2023 14:22</td>
+                                    <td>Updated course: Web Technologies</td>
+                                    <td>Gul Sahar</td>
+                                    <td><span class="badge positive">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>10/24/2023 11:05</td>
+                                    <td>Generated monthly report</td>
+                                    <td>Admin</td>
+                                    <td><span class="badge positive">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>10/23/2023 16:45</td>
+                                    <td>Added new course: Cyber Security</td>
+                                    <td>Zar Nawab Khan</td>
+                                    <td><span class="badge positive">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>10/22/2023 13:15</td>
+                                    <td>System maintenance</td>
+                                    <td>IT Support</td>
+                                    <td><span class="badge warning">In Progress</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Section -->
+            <div id="students" class="section">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-users"></i> Student Management</h2>
+                        <button class="btn" id="addStudentBtn">
+                            <i class="fas fa-plus"></i> Add New Student
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+                                <tr>
+                                    <td>IT2023001</td>
+                                    <td>Arfana Shameem</td>
+                                    <td>arfana@itdept.edu</td>
+                                    <td>Web Technologies</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>IT2023002</td>
+                                    <td>Dua</td>
+                                    <td>dua@itdept.edu</td>
+                                    <td>Software Engineering</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>IT2023003</td>
+                                    <td>Iqra</td>
+                                    <td>iqra@itdept.edu</td>
+                                    <td>Cyber Security</td>
+                                    <td><span class="badge warning">Pending</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>IT2023004</td>
+                                    <td>Zara</td>
+                                    <td>zara@itdept.edu</td>
+                                    <td>Assembly Languages</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>IT2023005</td>
+                                    <td>Mehwish</td>
+                                    <td>mehwish@itdept.edu</td>
+                                    <td>English</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+                    </div>
+                    <form id="studentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName"><i class="fas fa-user"></i> First Name</label>
+                                <input type="text" id="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName"><i class="fas fa-user"></i> Last Name</label>
+                                <input type="text" id="lastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                                <input type="email" id="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                                <input type="tel" id="phone">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="course"><i class="fas fa-book"></i> Course</label>
+                                <select id="course" required>
+                                    <option value="">Select a course</option>
+                                    <option value="Cyber Security">Cyber Security</option>
+                                    <option value="Web Technologies">Web Technologies</option>
+                                    <option value="Assembly Languages">Assembly Languages</option>
+                                    <option value="English">English</option>
+                                    <option value="Software Engineering">Software Engineering</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="enrollmentDate"><i class="fas fa-calendar"></i> Enrollment Date</label>
+                                <input type="date" id="enrollmentDate" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn"><i class="fas fa-plus-circle"></i> Add Student</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Courses Section -->
+            <div id="courses" class="section">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-book"></i> Course Management</h2>
+                        <button class="btn" id="addCourseBtn">
+                            <i class="fas fa-plus"></i> Add New Course
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Course Name</th>
+                                    <th>Instructor</th>
+                                    <th>Enrolled</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courseTableBody">
+                                <tr>
+                                    <td>CS101</td>
+                                    <td>Cyber Security</td>
+                                    <td>Zar Nawab Khan</td>
+                                    <td>28/30</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>WT202</td>
+                                    <td>Web Technologies</td>
+                                    <td>Gul Sahar</td>
+                                    <td>35/40</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>AL301</td>
+                                    <td>Assembly Languages</td>
+                                    <td>Muhammad Ismail</td>
+                                    <td>22/25</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ENG401</td>
+                                    <td>English</td>
+                                    <td>Gul Jabeen</td>
+                                    <td>30/35</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>SE501</td>
+                                    <td>Software Engineering</td>
+                                    <td>Sabit Raheem</td>
+                                    <td>27/30</td>
+                                    <td><span class="badge positive">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-plus-circle"></i> Add New Course</h2>
+                    </div>
+                    <form id="courseForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="courseName"><i class="fas fa-book"></i> Course Name</label>
+                                <input type="text" id="courseName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="courseCode"><i class="fas fa-hashtag"></i> Course Code</label>
+                                <input type="text" id="courseCode" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="instructor"><i class="fas fa-chalkboard-teacher"></i> Instructor</label>
+                                <select id="instructor" required>
+                                    <option value="">Select Instructor</option>
+                                    <option value="Gul Jabeen">Gul Jabeen</option>
+                                    <option value="Gul Sahar">Gul Sahar</option>
+                                    <option value="Muhammad Ismail">Muhammad Ismail</option>
+                                    <option value="Zar Nawab Khan">Zar Nawab Khan</option>
+                                    <option value="Sabit Raheem">Sabit Raheem</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="capacity"><i class="fas fa-users"></i> Capacity</label>
+                                <input type="number" id="capacity" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="courseDescription"><i class="fas fa-align-left"></i> Description</label>
+                            <textarea id="courseDescription" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn"><i class="fas fa-plus-circle"></i> Add Course</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="section">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-bar"></i> Analytics & Reports</h2>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reportType"><i class="fas fa-chart-pie"></i> Report Type</label>
+                            <select id="reportType">
+                                <option value="enrollment">Enrollment Statistics</option>
+                                <option value="performance">Student Performance</option>
+                                <option value="courses">Course Analytics</option>
+                                <option value="attendance">Attendance Reports</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="timeRange"><i class="fas fa-calendar"></i> Time Range</label>
+                            <select id="timeRange">
+                                <option value="week">Last Week</option>
+                                <option value="month">Last Month</option>
+                                <option value="quarter">Last Quarter</option>
+                                <option value="year">Last Year</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="opacity: 0;">Generate</label>
+                            <button class="btn"><i class="fas fa-download"></i> Generate Report</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Enrollment Statistics</h2>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart" id="enrollmentChart">
+                            <div class="bar" style="left: 10%; height: 70%;">
+                                <div class="bar-label">CS</div>
+                            </div>
+                            <div class="bar" style="left: 20%; height: 85%;">
+                                <div class="bar-label">WT</div>
+                            </div>
+                            <div class="bar" style="left: 30%; height: 45%;">
+                                <div class="bar-label">AL</div>
+                            </div>
+                            <div class="bar" style="left: 40%; height: 65%;">
+                                <div class="bar-label">ENG</div>
+                            </div>
+                            <div class="bar" style="left: 50%; height: 60%;">
+                                <div class="bar-label">SE</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-table"></i> Performance Data</h2>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Enrolled</th>
+                                    <th>Completion Rate</th>
+                                    <th>Average Grade</th>
+                                    <th>Instructor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Cyber Security</td>
+                                    <td>28</td>
+                                    <td>92%</td>
+                                    <td>87%</td>
+                                    <td>Zar Nawab Khan</td>
+                                </tr>
+                                <tr>
+                                    <td>Web Technologies</td>
+                                    <td>35</td>
+                                    <td>88%</td>
+                                    <td>83%</td>
+                                    <td>Gul Sahar</td>
+                                </tr>
+                                <tr>
+                                    <td>Assembly Languages</td>
+                                    <td>22</td>
+                                    <td>85%</td>
+                                    <td>81%</td>
+                                    <td>Muhammad Ismail</td>
+                                </tr>
+                                <tr>
+                                    <td>English</td>
+                                    <td>30</td>
+                                    <td>91%</td>
+                                    <td>85%</td>
+                                    <td>Gul Jabeen</td>
+                                </tr>
+                                <tr>
+                                    <td>Software Engineering</td>
+                                    <td>27</td>
+                                    <td>89%</td>
+                                    <td>84%</td>
+                                    <td>Sabit Raheem</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> System Settings</h2>
+                    </div>
+
+                    <div class="settings-option">
+                        <div>
+                            <h3>Email Notifications</h3>
+                            <p>Receive email alerts for important events</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="emailNotifications" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div>
+                            <h3>Dark Mode</h3>
+                            <p>Switch to dark theme</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div>
+                            <h3>Auto Backup</h3>
+                            <p>Automatically backup data daily</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoBackup" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div>
+                            <h3>Results Publishing</h3>
+                            <p>Publish results automatically after approval</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="resultsPublishing">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user-shield"></i> Account Settings</h2>
+                    </div>
+                    
+                    <form id="settingsForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="username"><i class="fas fa-user"></i> Username</label>
+                                <input type="text" id="username" value="admin" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                                <input type="email" id="adminEmail" value="admin@itdept.edu" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currentPassword"><i class="fas fa-lock"></i> Current Password</label>
+                            <input type="password" id="currentPassword">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="newPassword"><i class="fas fa-key"></i> New Password</label>
+                                <input type="password" id="newPassword">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPassword"><i class="fas fa-key"></i> Confirm Password</label>
+                                <input type="password" id="confirmPassword">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn"><i class="fas fa-save"></i> Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2025 Arfana Shameem. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Panel -->
+    <div class="login-panel" id="loginPanel">
+        <div class="section-header">
+            <h2><i class="fas fa-lock"></i> Secure Login</h2>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginUsername"><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="loginUsername" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword"><i class="fas fa-key"></i> Password</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="submit" class="btn" style="width: 100%"><i class="fas fa-sign-in-alt"></i> Login</button>
+        </form>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation completed successfully</span>
+    </div>
+
+    <script>
+        // DOM elements
+        const loginBtn = document.getElementById('loginBtn');
+        const loginPanel = document.getElementById('loginPanel');
+        const overlay = document.getElementById('overlay');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Toggle login panel
+        loginBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            loginPanel.classList.add('active');
+            overlay.classList.add('active');
+        });
+
+        // Close login panel when clicking outside
+        overlay.addEventListener('click', function() {
+            loginPanel.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showToast('Login successful! Welcome back.');
+            loginPanel.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Show toast notification
+        function showToast(message, isError = false) {
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            if (isError) {
+                toast.classList.add('error');
+                toast.querySelector('i').className = 'fas fa-exclamation-circle';
+            } else {
+                toast.classList.remove('error');
+                toast.querySelector('i').className = 'fas fa-check-circle';
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Navigation functionality
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                showSection(sectionId);
+                
+                // Update active link
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Student management functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentForm = document.getElementById('studentForm');
+            const studentTableBody = document.getElementById('studentTableBody');
+            
+            let studentId = 5; // Starting after the initial 5 students
+            
+            // Form submission handler
+            studentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const firstName = document.getElementById('firstName').value.trim();
+                const lastName = document.getElementById('lastName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const course = document.getElementById('course').value;
+                const enrollmentDate = document.getElementById('enrollmentDate').value;
+                
+                // Simple validation
+                if (!firstName || !lastName || !email || !course || !enrollmentDate) {
+                    showToast('Please fill in all required fields', true);
+                    return;
+                }
+                
+                // Email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showToast('Please enter a valid email address', true);
+                    return;
+                }
+                
+                // Generate student ID
+                studentId++;
+                const newStudentId = 'IT2023' + studentId.toString().padStart(3, '0');
+                
+                // Create new table row
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${newStudentId}</td>
+                    <td>${firstName} ${lastName}</td>
+                    <td>${email}</td>
+                    <td>${course}</td>
+                    <td><span class="badge positive">Active</span></td>
+                    <td>
+                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                
+                // Add to table
+                studentTableBody.appendChild(newRow);
+                
+                // Add event listeners to new buttons
+                newRow.querySelector('.edit-btn').addEventListener('click', function() {
+                    editStudent(newRow);
+                });
+                
+                newRow.querySelector('.delete-btn').addEventListener('click', function() {
+                    deleteStudent(newRow);
+                });
+                
+                // Update dashboard count
+                updateDashboardCounts();
+                
+                // Show success message
+                showToast('Student added successfully!');
+                
+                // Reset form
+                studentForm.reset();
+            });
+            
+            // Edit student function
+            function editStudent(row) {
+                const cells = row.querySelectorAll('td');
+                const name = cells[1].textContent.split(' ');
+                const firstName = name[0];
+                const lastName = name.slice(1).join(' ');
+                const email = cells[2].textContent;
+                const course = cells[3].textContent;
+                
+                // Fill form with student data
+                document.getElementById('firstName').value = firstName;
+                document.getElementById('lastName').value = lastName;
+                document.getElementById('email').value = email;
+                document.getElementById('course').value = course;
+                
+                // Remove the row (as we're editing)
+                row.remove();
+                
+                // Update dashboard count
+                updateDashboardCounts();
+            }
+            
+            // Delete student function
+            function deleteStudent(row) {
+                const studentName = row.querySelector('td:nth-child(2)').textContent;
+                
+                if (confirm(`Are you sure you want to delete ${studentName}?`)) {
+                    row.remove();
+                    updateDashboardCounts();
+                    showToast('Student record deleted successfully!');
+                }
+            }
+            
+            // Update dashboard counts
+            function updateDashboardCounts() {
+                const studentCount = document.querySelectorAll('#studentTableBody tr').length;
+                document.getElementById('total-students').textContent = studentCount;
+            }
+            
+            // Add event listeners to existing action buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    editStudent(this.closest('tr'));
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    deleteStudent(this.closest('tr'));
+                });
+            });
+            
+            // Course form handling
+            const courseForm = document.getElementById('courseForm');
+            const courseTableBody = document.getElementById('courseTableBody');
+            let courseId = 5;
+            
+            courseForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const courseName = document.getElementById('courseName').value.trim();
+                const courseCode = document.getElementById('courseCode').value.trim();
+                const instructor = document.getElementById('instructor').value;
+                const capacity = document.getElementById('capacity').value;
+                const description = document.getElementById('courseDescription').value.trim();
+                
+                if (!courseName || !courseCode || !instructor || !capacity) {
+                    showToast('Please fill in all required fields', true);
+                    return;
+                }
+                
+                courseId++;
+                
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${courseCode}</td>
+                    <td>${courseName}</td>
+                    <td>${instructor}</td>
+                    <td>0/${capacity}</td>
+                    <td><span class="badge positive">Active</span></td>
+                    <td>
+                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                
+                courseTableBody.appendChild(newRow);
+                
+                // Add event listeners
+                newRow.querySelector('.edit-btn').addEventListener('click', function() {
+                    editCourse(newRow);
+                });
+                
+                newRow.querySelector('.delete-btn').addEventListener('click', function() {
+                    deleteCourse(newRow);
+                });
+                
+                // Update dashboard count
+                document.getElementById('total-courses').textContent = document.querySelectorAll('#courseTableBody tr').length;
+                
+                showToast('Course added successfully!');
+                courseForm.reset();
+            });
+            
+            function editCourse(row) {
+                const cells = row.querySelectorAll('td');
+                document.getElementById('courseName').value = cells[1].textContent;
+                document.getElementById('courseCode').value = cells[0].textContent;
+                document.getElementById('instructor').value = cells[2].textContent;
+                
+                row.remove();
+                
+                // Update dashboard count
+                document.getElementById('total-courses').textContent = document.querySelectorAll('#courseTableBody tr').length;
+            }
+            
+            function deleteCourse(row) {
+                const courseName = row.querySelector('td:nth-child(2)').textContent;
+                
+                if (confirm(`Are you sure you want to delete ${courseName}?`)) {
+                    row.remove();
+                    document.getElementById('total-courses').textContent = document.querySelectorAll('#courseTableBody tr').length;
+                    showToast('Course deleted successfully!');
+                }
+            }
+            
+            // Settings form handling
+            document.getElementById('settingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('Settings saved successfully!');
+            });
+            
+            // Add event listeners to course buttons
+            document.querySelectorAll('#courseTableBody .edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    editCourse(this.closest('tr'));
+                });
+            });
+            
+            document.querySelectorAll('#courseTableBody .delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    deleteCourse(this.closest('tr'));
+                });
+            });
+            
+       const darkModeToggle = document.getElementById('darkModeToggle');
+const body = document.body;
+
+// Apply saved theme or default to dark
+if (localStorage.getItem('darkMode') === 'enabled') {
+    body.classList.add('dark-mode');
+    darkModeToggle.checked = true;
+} else {
+    body.classList.add('light-mode');
+    darkModeToggle.checked = false;
+}
+
+// Toggle dark mode
+darkModeToggle.addEventListener('change', function() {
+    if (this.checked) {
+        body.classList.remove('light-mode');
+        body.classList.add('dark-mode');
+        localStorage.setItem('darkMode', 'enabled');
+        showToast('Dark mode enabled');
+    } else {
+        body.classList.remove('dark-mode');
+        body.classList.add('light-mode');
+        localStorage.setItem('darkMode', 'disabled');
+        showToast('Light mode enabled');
+    }
+});
+
+        });
+
+        // Add some futuristic effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 0 25px rgba(108, 92, 231, 0.3)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'var(--shadow)';
+            });
+        });
+    </script>
+</body>
+</html>
